@@ -12,6 +12,7 @@ Welcome to the java wiki!
 ## [[인터페이스와 패키지]]
 ## [[예외처리]]
 ## [[java.lang 패키지]]
+## [[java.util 패키지]]
 
 ## 자바 언어의 탄생
 
