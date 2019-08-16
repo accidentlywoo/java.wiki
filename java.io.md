@@ -207,6 +207,115 @@ InputStream 클래스를 상속한 자식 클래스의 객체를 생성하여 �
 *int read() throws IOException : 입력 스트림에서 한 바이트를 읽어서 int 값으로 반환함
 *int read(byte buf[]) throws IOException : 입력 스트림에서 buff[] 크기만큼을 읽어 buf에 저장하고 읽은 바이트 수를 반환함
 
+- *read() 메서드
+데이터를 읽어 들이는 기능을 제공
+입력 스트림에서 하나의 바이트를 읽어 들임
+EOF를 만나면 -1을 반환하여 읽기 작업이 끝났다는 것을 알려줌
 
+ - read(byte[] buf) 메서드
+사용자가 지정한 byte[]를 이용하여 한꺼번에 원하는 양을 읽어들일 수 있음
+일반적으로 available() 메서드를 사용하여 스트림에서 읽을 수 있는 바이트 수를 얻은 후 이를 기준으로 byte[]를 생성하여 한꺼번에 읽을 수 있음
 
+### EOF(End Of Fole)의 의미
+InputStream에서 제공되는 read() 메서드는 리턴형이 byte가 아니라 int입니다.
+파일의 끝을 나타내는 EOF는 윈도우에서는 "Ctrl-Z"를 사용하고 있는 리눅스나 유닉스에서는 "Ctrl-D"를 사용하는데, 이 값을 -1로 표현할 수 있습니다.
+자바의 숫자 체계는 바이트(byte)를 기준으로 -128에서 127까지 표현할 수 있습니다.
+하지만 read()메서드를 통해서 읽는 값은 양수를 기준으로 표현하는데, 이 경우에느 0에서 127까지의 128개밖에 사용할 수 없습니다.
+이를 해결하기 위한 방법으로 더 큰 자료형을 리턴으로 사용하여 0에서 255까지 사용할 수 있게 하고, -1을 특수한 입력 값으로 처리하도록 구성하기 위해서 정수형(int)을 사용하는 것입니다.
+
+### OutputStream
+바이트 단위의 출력을 대표하는 최상위 클래스임
+InputStream 클래스와 마찬가지로 이 클래스에 정의되어 있는 메서드는 자식 클래스가 상속받아서 그대로 사용하거나 재정의하여 사용함
+ - OutputStream 클래스의 주요 메서드
+*void close() throws IOException : 출력 스트림을 닫음
+*void flush() throws IOException : 버퍼에 남은 출력 스트림을 출력함
+*void write(int i ) throws IOException : 정수 i의 하위 8비트를 출력함
+*void write(byte buf[]) throws IOException : buf의 내용을 출력함
+
+가장 중요한 메서드는 write(int i) 메서드
+- 1바이트를 출력하는 메서드로서, 메서드의 인자도 바이트가 아닌 정수형을 사용함
+- write(int i) 메서드에서는 세 개의 메서드가 Overloading 됨
+1. 인자로 byte[]를 사용하는 것
+2. 배열과 함께 시작 위치 및 크기를 지정하는 메서드
+-> 출력하고자 하는 배열의 지정된 위치에서 정해진 크기만큼 출력이 가능함을 알 수 있음
+
+3. 출력이 끝났음을 알려 주기 위한 flush() 메서드
+
+버퍼는 일종의 완충지대로 입출력을 조금 더 빨리 할 수 있게 도와줌
+모든 출력은 도착 지점으로 나가지 않고 먼저 버퍼에 쌓임
+버퍼에 데이터가 충분히 쌓인 후 flush() 명령을 받으면 현재 버퍼에 있던 모든 내용을 도착 지점으로 내보내고 버퍼를 비워 버림
+flush() 메서드를 호출하지 않으면 버퍼로만 출력되기 때문에 실제로 도착 지점에서는 아무런 데이터를 받지 못하는 경우가 발생할 수 있음
+->일반적인 출력 스트임에서는 데이터를 출력하고 나면 자동으로 flush()메서드를 호출할 수 있는 기능을 제공하는 경우가 많음
+
+### 표준 입력
+표준 입력 : 사용자가 키보드를 통해 입력한 데이터를 읽어 들이는 작업
+표준 출력 : 프로그램의 수행 결과 메시지가 콘솔 창에 출력되는 것
+
+자바에서는 표준 입출력 기능을 System 클래스를 통해 제공함
+
+표준 입출력은 왜 java.lang 패키지를 통해 제공할까?
+
+java.lang 패키지는 자바 프로그램 개발에 있어 기본이 되는 필수 API들이 들어있는 클래스임
+-> 결국 표준 입출력을 지원하는 System클래스를 java.lang 패키지에서 제공함으로써 모든 프로그램에서 기본적으로 표준 입출력을 사용할 수 있도록 하기 위함임
+
+System 클래스에 in이라는 클래스 변수로 제공됨
+
+System.in 변수의 타입이 InputStream이라는 점에 주의해야 함
+InputStream -> 최상위 클래스이면서 추상 클래스임. 객체를 생성할 수 없는 클래스
+
+ - System.in
+System클래스의 in 변수는 입력 스트림 객체를 참조하여, 이를 통해 키보드 입력을 처리할 수 있음
+변수의 타입은 InputStream클래스이지만, 실제 참조하는 객체는 InputStream의 자식 객체임을 암시함
+자연스러운 형변환이 지원되기 때문에 가능한 현상임
+
+JVM이 메모리로 올라오면서 미리 객체를 생성해 놓는, 대표적인 객체임
+자료형이 InputStream이기 때문에 바이트 단위로만 입출력이 허용됨
+키보드에서 입력하는 자료는 때에 따라서 두 바이트가 합쳐져야 의미를 가지는 경우가 있음
+영문과 한글의 처리를 분리해서 구성해야 제대로 인식할 수 있음
+
+```
+public final static InputStream in = nullInputStream();
+```
+
+System 클래스를 이용하여 키보드 입력을 읽어 들이기 위한 구문
+```
+System.in.read();
+```
+
+ - 자바 언어를 처름 학습할 때 사용하는 문장 중 하나가 System.out.println()메서드임
+PrintStream 타입으로 선언되어 있음
+PrintStream은 OutputStream 클래스의 후손 클래스로 Exception을 안전하게 처리한 메서드로만 구성되어 있음
+-> System.out을 이용하여 출력할 때는 try-catch구문을 이용한 예외 처리 로직이 필요 없음
+```
+public final static PrintStream out = nullPrintStream();
+```
+
+System.out 변수가 참조하는 PrintStream타입의 객체에는 다양한 타입의 데이터를 출력하기 위한 print(), println()메서드가 데이터 타입별로 Overloading되어 있다.
+
+### FIleInputStream / FileOutputStream
+ - FileInputStream 클래스
+InputStream클래스를 상속한 자식 클래스로 하드 디스크상에 존재하는 파일로부터 바이트 단위의 입력을 처리하는 클래스
+
+ 출발지점 --스트림을 생성하는 클래스--> 도착지점
+
+생성자의 인자로는 File 객체를 주거나 파일의 이름을 직접 String 형태로 줄 수 있음
+파일의 이름을 String 형태로 주는 경우가 많은데 파일이 존재하지 않을 가능성도 있으므로 FileNotFoundException에 대한 예외 처리를 해야 함
+
+ - FileOutputStream클래스
+OutputStream 클래스를 상속한 자식 클래스로 파일로 바이트 단위의 출력을 처리하는 클래스
+Sink 스트림의 일종으로 3개의 생성자가 Overloading되어 있는데, FileInputStream의 생성자보다 하나 더 많은
+FileInputStream의 생성자와 거의 같은 형태인데, 하나 더 있는 생성자의 형식은 append 처리를 위한 논리 변수를 인자로 가짐
+-> 이 값이 true로 설정되면 기존에 존재하고 있는 파일의 가장 뒷부분에 데이터를 연결하여 출력함
+
+ - FileInputStream의 생성자
+FileInputStream(String filepath) trows FileNotFoundException : filepath로 지정한 파일에 대한 입력 스트림을 생성함
+
+FileInputStream(File fileObj) trows FileNotFoundException : fileObj로 지정한 파일에 대한 입력 스트림을 생성함
+
+ - FileOutputStream의 생성자
+FileOutputStream(String filepath) trows IOException : filepath로 지정한 파일에 대한 출력 스트림을 생성함
+
+FileOutputStream(String filepath,Boolean append) trows IOException : 지정한 파일로 출력 스트림을 생성함. append인자로 출력할 때 append 모드를 설정함
+
+FileOutputStream(File fileObj) trows IOException : fileObj로 지정한 파일에 대한 출력 스트림을 생성함
 
