@@ -84,7 +84,132 @@ MyThread thread = new MyThread();
 thread.start();
 ```
 
+### Thread 클래스 상속
+ - Thread 객체
+start() 메서드를 호출할 때 동작함
+Overriding한 run() 메서드가 실행됨
+Thread의 실행과 무관하게 main() 메서드는 종료됨
+-> main()메서드는 두 개의 Thread를 기동하는 것으로 역할을 다함
+두 Thread객체가 각각 자신이 수행할 작업들을 독립적으로 수행함
 
+Thread 클래스를 생성하는 방법
+### Runnable 인터페이스 상속
+Thread의 수행 코드인 run() 메서드를 가지고 있어서 내부적으로는 Thread 객체를 생성해서 수행하도록 되어 있음
+자바 언어에서는 다중 상속을 지원하지 않기 때문에 두 개 이상의 클래스를 상속받을 수 없음
 
+상속받을 상위 클래스 + java.lang.Runnable(인터페이스) 
+-> Thread 클래스
 
+Runnable 인터페이스를 활용해서 Thread 프로그램을 작성하는 절차
+1. 필요한 Thread 기능을 수행하는 클래스를 작성함
+```
+class MyThread implements Runnable {
+  // run() 메서드를 구현한다.
+  public void run() {
+    //Thread 기능을 작성한다.
+  }
+}
+```
 
+2. Thread 클래스로부터 객체를 생성하고 생성된 Thread 객체를 실행함
+```
+// MyThread 객체를 생성한다.
+MyThread runnable = new MyThread();
+
+// 위의 생성된 객체를 인자로 Thread 클래스를 생성한다.
+Thread thread = new Thread(runnable);
+
+// Thread를 실행한다
+thread.start()
+```
+
+## Thread 프로그래밍
+### Thread의 상태도
+자바 프로그램에서 사용된 Thread 객체는 생성되고 소멸될 때까지 생명 주기를 가지게 되며, Thread는 그 생명 주기에 따라 동작함
+
+시작
+--Thread 객체 생성-->
+초기 상태
+--Start메서드 호출-->
+Runnable Pool 실행가능 상태 : 대기 상태(Runnable/Not Runnable)
+--JVM에 의해 스케줄러가 선택-->
+<--Yield() 메서드 호출--
+실행 상태 : CPU를 차지하고 실행이 시작된다. run()메서드가 동작한다.
+ - -- Sleep 메서드 호출-->Sleep Pool --Interrupt시간 경과 --> Runnable Pool 실행가능 상태
+ - -- join 메서드 호출-->join Pool --해당 Thread 종료 Interrupt시간 경과 --> Runnable Pool 실행가능 상태
+ - -- wait 메서드 호출-->Wait Pool --notify/notifyAll호출 Interrupt시간 경과 --> Sync.pool
+ - -- 로크가 없는 객체의 Sync 메서드 호출-->Sync.Pool --객체의 로크 취득 -->Runnable Pool 실행가능 상태
+ - -- 입출력 대기-->I/O Blocking --입출력 완료 --> Runnable Pool 실행가능 상태
+--메서드 종류-->
+종료 상태
+--가비지 컬렉션-->
+종료 : Thread가 수행할 때 할당되었던 자원은 모두 해제됨
+
+### 실행 가능 상태와 스케줄러
+실행 가능 상태(Runnable Pool) : 실행가능한 thread들이 모여있는 곳
+--스케줄러--> 
+실행상태 : thread 1개
+
+ - 스케줄러
+JVM안에서 수행되는 특별한 Thread라고 생각할 수 있음
+실행 상태에 있는 Thread가 CPU를 반납할 경우 여러 상황을 고려하겨 다음에 수행될 Thread 후보를 선택함
+
+### Thread의 제어 메서드
+수행 가능상태(Runnable) : 대기 장소에서 JVM의 스케줄러가 Thread를 선택해서 수행 상태로 가기를 기다리는 상태임
+수행 상태(Running)
+수행 불가능한 상태(Not Runnable)
+
+수행 불가능한 상태로 이동시키는 Thread 클래스의 메서드 -> sleep(), wait(), join(), yield()
+IO를 수행하고 있는 경우는 이미 수행되고 있는 객체에 대한 접근이 blocking 될 수 있음
+
+### Sleep() 메서드
+수행 run
+--Sleep(milis)
+sleeping
+--시간경과-->
+대기상태 Ready
+-->
+수행 run
+
+sleep() 메서드는 다른 Thread에게 실행 기회를 양보하기 위한 목적으로 쓰임
+```
+public void run(){
+  for(int i = 0; i < 10; i++) {
+     sysout(i + " " + threadName);
+     try {
+        Thread.sleep((int)(Math.random() * 1000));
+     }catch{
+     }
+  }
+}
+```
+
+### join() 메서드
+join()메서드는 협동 작업을 요구할 때 사용할 수 있는 메서드. 합류하길 기다린다.
+
+수행 run
+--join()
+joining
+--join()이 전달된 Thread종료-->
+대기상태 Ready
+-->
+수행 run
+
+인자로 sleep() 메서드와 같이 밀리 세컨드 단위로 표현된 시간을 줄 수 있음
+
+이 시간이 지날 때까지 Thread가 종료하지 못할 경우 대기 중이던 Thread가 다시 실행 가능 상태로 전환됨
+
+두 개 이상의 Thread가 존재할 때 서로 간의 직업이 시간에 따라 영향을 받거나 선후관계가 존재할 때 유용하게 사용될 수 있음
+
+```
+public void doWork(){
+  Thread anotherThread = new Thread();
+  anotherThread.start();
+     try {
+        //anotherThread의 수행이 끝날 때까지 기다린다.
+        anotherThread.join();
+     }catch{
+     }
+  
+}
+```
