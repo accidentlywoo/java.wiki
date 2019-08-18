@@ -213,3 +213,180 @@ public void doWork(){
   
 }
 ```
+
+### wait(), notify(), notifyAll() 메서드
+Thread가 여러 개 존재하면서, 순차적 또는 일정 순서에 따라 작업하고 싶을 때 사용하는 메서드
+
+다른 메서드들과 달리 Thread 클래스에 소속되지 않고, Object 클래스에 소속되어 있음
+
+Synchronized 예약어와 밀접한 관련을 맺고 있음
+
+
+ - wait() 메스드는 Thread를 기다리게 만드는 메서드임
+수행 run
+--wait()-->
+waiting : 객체의 wait() 메서드를 실행하고 동작을 멈춘 Thread들이 저장됨
+--notify()-->
+대기상태 Ready
+-->
+수행 run
+
+JVM에 구현된 알고리즘에 따르지만 대부분 선입 선출형 큐 구조를 따르는 경우가 많음
+
+모든 Thread를 빠져나오도록 만들고 싶다면 notifyAll() 메서드를 호출함
+
+### yield() 메서드
+한 Thread가 수행 상태를 너무 오랫동안 점유하지 않고 다른 Thread에게도 기회를 주기 위해서 사용되는 메서드
+
+수행 run
+--스케줄러에 의해 다시 선택된다-->
+<--yield()--
+대기상태 Ready
+
+```
+public void run() {
+   for(int i = 0; i < 1000; i++) {
+      for(int j = 0; j < 2000; j++) {
+          sysout("연산 결과"+i*j);
+          yield();
+      }
+   }
+}
+```
+
+### run() 메서드
+run() 메서드의 내용을 모두 수행하면 Thread는 자동으로 종료하고, Thread 수행 시 할당되었던 자원은 모두 해제됨
+
+run() 메서드를 모두 수행하기 전에 Thread를 종료할 수 있는 방법은?
+
+stop() 메서드를 이용하는 방법
+-> 단, 잘못된 동작을 유발할 가능성이 있기 때문에 deprecated 메서드로 분류됨
+
+대기상태 Ready
+<-->
+수행 run
+-->
+종료
+
+```
+class MyThread Implements Runnable {
+  private boolean flag = true;
+ 
+  public void run() {
+      while(flag) {
+          try {
+             Thread.sleep(1000);
+          } catch {
+             return;
+          }
+             sysout("작업을 처리한다.")
+      }
+  }
+  
+  public void threadStart() {
+      Thread myThread = new Thread(this);
+      myThread.start();
+  }
+}
+```
+
+### Thread 스케줄링
+대기 상태
+--Thread 스케줄링-->
+실행 상태
+
+Thread 스케줄링을 하는 방식(인터프리터의 플랫폼에따라 조금씩 다르다)
+ - 우선순위(Priority)에 따른 방식과 Round-Robin(Time Slicing)을 적용하는 방식이 있음
+자바에서 생성된 모든 Thread는 기본적으로 5의 우선순위를 가짐
+Thread에 할당할 수 있는 우선순위는 1에서 10까지이며 1이 가장 낮은 우선순위를 말함
+
+ - Thread 클래스의 멤버
+final static int MIN_PRIORITY : 가장 작은 우선순위 값을 나타내는 상수, 값은 1임
+final static int NORM_PRIORITY : 중간 값의 우선순위를 나타내는 상수, 값은 5임
+final static int MAX_PRIORITY : 가장 큰 우선순위 값을 나타내는 상수, 값은 10임
+final in getPriority() : Thread의 우선순위를 반환함
+final void setPriority(int p) : Thread의 우선순위를 p로 설정함
+
+### 동기화의 개념
+우리가 작성하는 응용 프로그램들은 많은 경우에 다수 개의 Thread가 어떤 연관 관계를 가지고 동작하게 됨
+
+ - Thread의 동시 자원 접근 : 병렬적인 처리에 의한 자원 접근
+
+Thread A "안녕" 
+--출력-->
+Thread B "Hi" 
+--출력-->
+Message.txt : "안H녕i"
+
+-> 동기화(Synchronization)
+
+ - Thread의 순차적 자원 접근
+
+Thread A "안녕" 
+--출력1-->
+
+Message.txt : "안녕" "Hi"
+Thread B "Hi" 
+<--출력2--
+
+하나의 Thread가 수행되고 있는 동안 다른 Thread에 의해 접근되지 못하게 해야 함
+파일에 대한 처리를 하는 부분은 한 순간에 하나의 Thread만 사용할 수 있는 영역이 되어야 함
+-> 임계 영역
+
+```
+class Mailbox {
+    private String message;
+    public void storeMessage(String message){
+       this.message = message;
+    }
+    public void storeMessage(String message){
+       return message;
+    }
+}
+```
+
+두 개의 Thread의 의해 storeMessage()와 retrieveMessage()가 동시에 호출된다면?
+- storeMessage()가 호출되어 메시지가 저장되는 동안 retrieveMessage()가 호출되거나 또는 그 반대 상황이 발생할 수 있음
+- 전달되는 중에 있는 메시지를 가져가거나, 메시지를 가져가고 있는 중에 다른 메시지를 전달하는 경우가 생김
+
+### 동기화(Synchronization)
+synchronized 예약어를 통해 동기화 처리 가능하며, 두 개 이상의 Thread 가 하나의 자원을 공유하면서 작업을 진행할 때 자원을 보호하기 위해 사용함
+
+ - synchronized 예약어
+메서드 앞에 붙여서 메서드 자체를 동기화 함
+여러 Thread에 의해 특정 객체의 메서드들이 동시에 호출되는 것에 대해 잠금(lock)을 설정해서 이 호출이 완료될 때까지 잠금 상태가 유지됨
+
+```
+class Mailbox {
+    private String message;
+    public synchronized void storeMessage(String message){
+       this.message = message;
+    }
+    public synchronized void storeMessage(String message){
+       return message;
+    }
+}
+```
+-> 동기화된 상태에서 메시지 접근이 가능함
+But MailBox 클래스는 임계 영역으로 설정한 synchronized 메서드가 각 Thread에 의해 번갈아 교대로 호출되어야 함
+-> synchronized 메서드 구현만으로는 부족함
+
+### Thread 사이의 통신
+두 개 이상의 Thread가 서로 협력하며 공유 자원을 사용하도록 하는 것
+
+수행중인Thread --wait() 메서드 호출--> 대시 상태
+
+다른 Thread --notify() 메서드 호출--> 실행 가능 상태
+
+ - wait() 메서드
+
+ - notify() 메서드
+
+ - notifyAll() 메서드
+빠져 나오는 Thread가 무엇인가를 가정하고 코드를 작성하는 것은 매우 위험한 상황을 발생시킬 수 있음
+-->
+모든 Thread를 Wait Pool에서 꺼내어 놓고 같은 조건에서 다시 시작하도록 작성하는 것이 더욱 안전할 수도 있음
+
+두 개 이상의 Thread일 경우에는 wait()와 notifyAll()을 사용하는 편이 안전함
+
+
