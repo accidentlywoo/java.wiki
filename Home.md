@@ -249,5 +249,92 @@ bin폴더에서 주요 자바 명령어 보기
 클래스명, 메서드명, 변수명 등을 모두 외워서 작성해야 하는 번거로움이 있음.
 -> 이클립스를 사용하면 이클립스가 jdk를 자동적으로 인식하기 때문에 환경변수에 path지정을 굳이 하지 않아도 된다.
 
+### Iterator와 ListIterator
+자바의 컬렉션 프레임워크는 컬렉션에 저장된 요소를 읽어오는 방법을 Iterator인터페이스로 표준화하고 있다.
 
+Collection인터페이스에서 Iterator인터페이스를 구현한 클래스의 인스턴스를 반환하는 iterator()메소드를 정의하여 각 요소에 접근하도록 하고 있다.
+
+따라서 Collection 인터페이스를 상속받는 List와 Set인터페이스에서도 iterator() 메소드를 사용할 수 있다.
+```
+LinkedList<Integer> lnkList = new LinkedList<Integer>();
+
+lnkList.add(4);
+lnkList.add(2);
+lnkList.add(3);
+lnkList.add(1);
+
+Iterator<Integer> iter =lnkList.iterator();
+while(iter.hasNext()){
+  sysout(iter.next()+" ");
+}
+```
+ * Iterator인터페이스 메소드.
+
+ - boolean hasNext() : 해당 이터레이션(iteration)이 다음 요소를 가지고 있으면 true를 반환하고, 더 이상 다음 요소를 가지고 있지 않으면 false를 반환함
+ - E next() : 이터레이션(iteration)의 다음 요소를 반환함
+ - default void remove() : 해당 반복자로 반환되는 마지막 요소를 현재 컬렉션에서 제거함
+JDK1.5부터 추가된 Enhanced for 문을 사용하도록 권장하고 있다.
+
+Enhanced for문을 사용하면 같은 성능을 유지하면서도 코드의 명확성을 확보하고 발생할 수 있는 버그를 예방 해준다.
+```
+for(declaration : expression){
+  // statement(s)
+}
+```
+```
+String[] strArr = ["Woo","yeon","hui"];
+for(String arr : strArr){
+  sysout(arr);
+}
+```
+
+ * Enumeration<E> 인터페이스
+Enumeration인터페이스는  JDK1.0부터 사용해온 Iterator인터페이스와 같은 동작(Enumeration 확장 → Iterator)
+
+Enumeration인터페이스는 hasMoreElements() 와 nextElement() 메소드를 사용하여 Iterator와 같은 작업을 수행한다. 
+
+Enumeration을 확장한 Iterator은 Collection인터페이스를 구현상속한 모든 컬렉션 클래스에서 사용가능하다.
+
+Iterator사용 권장
+
+
+
+ * ListIterator<E> 인터페이스
+ListIterator인터페이스는 Iterator 인터페이스를 상속받아 여러 기능을 추가한 인터페이스.
+
+Iterator인터페이스는 컬렉션의 요소에 접근할 때 한 방향으로만 이동할 수 있다.
+
+하지만, JDK1.2부터 제공되는 ListIterator인터페이스는 컬렉션 요소의 대체, 추가 그리고 인덱스 검색 등을 위한 작업에서 양방향으로 이동하는 것을 지원한다.
+
+단, ListIterator인터페이스는 List인터페이스를 구현한 List컬렉션 클래스에서만 listIterator() 메소드를 통해 사용할 수 있다.
+
+```
+LinkedList<Integer> lnkList = new LinkedList<Integer>();
+
+lnkList.add(4);
+lnkList.add(2);
+lnkList.add(3);
+lnkList.add(1);
+
+ListIterator<Integer> iter = lnkList.listIterator();
+while(iter.hasNext()){
+  sysout(iter.next()+" ");
+}
+
+while(iter.hasPrevious()){
+  sysout(iter.previous()+" ");
+}
+```
+
+ * ListIterator인터페이스 메소드
+
+ - void add(E e) : 해당 리스트(list)에 전달된 요소를 추가함( 선택적 기능 )
+ - boolean hasNext() : 이 리스트 반복자가  해당 리스트를 순방향으로 순회할 때 다음 요소를 가지고 있으면 true를 반환, 더 이상 다음 요소를 가지고 있지 않으면 false 를 반환함
+ - boolean hasPrevious() : 이 리스트 반복자가 해당 리스트를 역방향으로 순회할 때 다음 요소를 가지고 있으면 true 를 반환하고, 더 이상 다음 요소를 가지고 있지 않으면 false fmf qksghksgka
+ - E next() : 리스트의 다음 요소를 반환하고, 커서(cusor)의 위치를 순방향으로 이동시킴
+ - int nextIndex() : 다음 next()메소드를 호출하면 반환될 요소의 인덱스를 반환함
+ - E previous() : 리스트의 이전 요소를 반환하고, 커서(cusor)의 위치를 역방향으로 이동시킴
+ - int previousIndex() : 다음 previous()메소드를 호출하면 반환될 요소의 인덱스를 반환함
+ - void remove() : next()나 previos()메소드에 의해 반환된 가장 마지막 요소를 리스트에서 제거함.
+ - void set(E e) : next()나 previous()메소드에 의해 반환된 가장 마지막 요소를 전달된 객체로 대체함(선택적 기능)
 
